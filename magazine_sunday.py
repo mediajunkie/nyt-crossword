@@ -155,10 +155,23 @@ def extract_clues(pdf_path):
         no letters). The PDF text layer interleaves these in-grid numbers with
         the clues, and on non-square layouts they can land *between* clue runs
         rather than after them."""
-        return '\n'.join(
-            ln for ln in region.split('\n')
-            if not re.match(r'^\s*\d{1,3}(?:\s+\d{1,3})+\s*$', ln)
-        )
+        # 2026-11-29: that Sunday's text layer put the grid numbers ONE PER LINE (1..130 after the last
+        # DOWN clue). The rule above needs two numbers on a line, so the run survived, the parser skipped
+        # it as number-only, and the read-back saw 130 numbers in the source that the sheet (rightly) lacked.
+        # A run of three or more lone-number lines is grid numbering. A single lone number is kept: it may
+        # be a clue number whose text is on the next line.
+        lines = [ln for ln in region.split('\n')
+                 if not re.match(r'^\s*\d{1,3}(?:\s+\d{1,3})+\s*$', ln)]
+        lone = [bool(re.match(r'^\s*\d{1,3}\s*$', ln)) for ln in lines]
+        drop, i = set(), 0
+        while i < len(lines):
+            j = i
+            while j < len(lines) and lone[j]:
+                j += 1
+            if j - i >= 3:
+                drop.update(range(i, j))
+            i = max(j, i + 1)
+        return '\n'.join(ln for k, ln in enumerate(lines) if k not in drop)
 
     across_text = _strip_grid_rows(text[across_pos + len('ACROSS'):down_pos])
     down_text = _strip_grid_rows(text[down_pos + len('DOWN'):])
@@ -186,9 +199,15 @@ def extract_clues(pdf_path):
         # number as wrapped text only when it is a single dip: below the clue before it, with the next
         # line-start number back above that clue. A column read out of order dips and keeps climbing
         # from there (60, 1, 2, 3 ...), so it is left alone for the sort below.
+        # THE MIRROR CASE, A SPIKE (2026-11-29 117-Down): "Hack Wilson had a record / 191 of them in
+        # 1930" wrapped "191" to a line start, between 117 and 121. The dip rule above can't see a number
+        # ABOVE both neighbours, so 117-Down was cut at "record" and a phantom 191-Down took the tail
+        # (DOWN range read 1-191, with 131..190 reported missing). A spike is wrapped text when the next
+        # line-start number is back above the clue before it: 117, 191, 121.
         nums = [int(m.group(1)) for m in boundaries]
         keep = [k for k in range(len(boundaries))
-                if not (0 < k < len(boundaries) - 1 and nums[k] < nums[k - 1] < nums[k + 1])]
+                if not (0 < k < len(boundaries) - 1 and nums[k] < nums[k - 1] < nums[k + 1])
+                and not (0 < k < len(boundaries) - 1 and nums[k - 1] < nums[k + 1] < nums[k])]
         boundaries = [boundaries[k] for k in keep]
         line_nums = [int(m.group(1)) for m in boundaries]
 
