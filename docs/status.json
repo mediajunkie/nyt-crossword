@@ -14,8 +14,8 @@
   "started_at": "2026-11-29T14:30:02Z",
   "puzzle_type": "sunday-magazine",
   "remarkable": {
-    "status": "pending",
-    "at": "2026-11-29T14:30:06Z",
+    "status": "success",
+    "at": "2026-11-29T14:30:15Z",
     "error": null
   }
 }
