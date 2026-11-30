@@ -1,27 +1,12 @@
 {
   "rerun_requested_at": null,
   "rerun_step": null,
-  "date": "2026-11-29",
+  "date": "2026-11-30",
   "fetch": {
-    "status": "success",
-    "at": "2026-11-29T14:30:04Z",
-    "error": null,
-    "pdf_size": 160973,
-    "page_count": 1,
-    "puzzle_id": "24574"
-  },
-  "dow": 7,
-  "started_at": "2026-11-29T14:30:02Z",
-  "puzzle_type": "sunday-magazine",
-  "remarkable": {
-    "status": "success",
-    "at": "2026-11-29T14:30:15Z",
+    "status": "pending",
+    "at": "2026-11-30T14:30:01Z",
     "error": null
   },
-  "print": {
-    "status": "success",
-    "at": "2026-11-29T14:30:29Z",
-    "error": null,
-    "method": "local"
-  }
+  "dow": 1,
+  "started_at": "2026-11-30T14:30:01Z"
 }
