@@ -3,10 +3,14 @@
   "rerun_step": null,
   "date": "2026-11-30",
   "fetch": {
-    "status": "pending",
-    "at": "2026-11-30T14:30:01Z",
-    "error": null
+    "status": "success",
+    "at": "2026-11-30T14:30:03Z",
+    "error": null,
+    "pdf_size": 29140,
+    "page_count": 1,
+    "puzzle_id": "24697"
   },
   "dow": 1,
-  "started_at": "2026-11-30T14:30:01Z"
+  "started_at": "2026-11-30T14:30:01Z",
+  "puzzle_type": "weekday"
 }
