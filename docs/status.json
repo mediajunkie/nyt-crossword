@@ -10,8 +10,8 @@
   "dow": 2,
   "started_at": "2026-12-01T14:30:01Z",
   "remarkable": {
-    "status": "pending",
-    "at": "2026-12-01T14:30:05Z",
+    "status": "success",
+    "at": "2026-12-01T14:30:14Z",
     "error": null
   },
   "puzzle_type": "weekday"
