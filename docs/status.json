@@ -1,24 +1,12 @@
 {
   "rerun_requested_at": null,
   "rerun_step": null,
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "fetch": {
     "status": "pending",
-    "at": "2026-12-01T14:30:01Z",
+    "at": "2026-12-02T14:30:04Z",
     "error": null
   },
-  "dow": 2,
-  "started_at": "2026-12-01T14:30:01Z",
-  "remarkable": {
-    "status": "success",
-    "at": "2026-12-01T14:30:14Z",
-    "error": null
-  },
-  "puzzle_type": "weekday",
-  "print": {
-    "status": "success",
-    "at": "2026-12-01T14:30:18Z",
-    "error": null,
-    "method": "local"
-  }
+  "dow": 3,
+  "started_at": "2026-12-02T14:30:04Z"
 }
