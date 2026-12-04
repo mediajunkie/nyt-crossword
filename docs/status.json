@@ -12,5 +12,10 @@
   },
   "dow": 5,
   "started_at": "2026-12-04T14:30:04Z",
-  "puzzle_type": "weekday"
+  "puzzle_type": "weekday",
+  "remarkable": {
+    "status": "pending",
+    "at": "2026-12-04T14:30:08Z",
+    "error": null
+  }
 }
