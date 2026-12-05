@@ -14,8 +14,8 @@
   "started_at": "2026-12-05T14:30:03Z",
   "puzzle_type": "saturday",
   "remarkable": {
-    "status": "pending",
-    "at": "2026-12-05T14:30:07Z",
+    "status": "success",
+    "at": "2026-12-05T14:30:16Z",
     "error": null
   }
 }
