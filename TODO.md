@@ -8,10 +8,8 @@
   errors like paper-out, toner-low, or offline. Update the print step status
   based on actual printer state, not just CUPS acceptance.
 
-- **Finish Briggs' laptop relay setup**
-  The relay mechanism works (tested during Apr 16-18 trip) but Briggs' laptop
-  was never set up as a receiver. `setup-briggs.sh` is ready — just needs to
-  be run on her machine via iMessage screen sharing.
+- **~~Finish the relay receiver setup~~ Retired 2026-12-05.** The travel relay published the puzzle
+  PDF in this public repo; it is removed, and a failed print is now an error on the status page.
 
 - **Cookie expiration alerting**
   The status page shows the error when the cookie expires, but it would be
@@ -24,11 +22,6 @@
 - **Print confirmation on status page**
   If we can detect print success/failure via IPP, the status page could show
   "Printed (confirmed)" vs "Print sent (unconfirmed)" vs "Print failed: paper out".
-
-- **Briggs' relay confirmation**
-  When Briggs' laptop prints via relay, there's no feedback to the status page.
-  Her poll script could update a simple flag file in the repo (just needs curl
-  to the GitHub API with a token, or a simpler mechanism).
 
 - **Automatic cookie refresh**
   Explore whether the NYT session can be refreshed programmatically without

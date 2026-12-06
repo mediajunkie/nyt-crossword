@@ -1,10 +1,14 @@
 # Travel Relay Plan — Print Crossword While Away
+> **Retired 2026-12-05.** This plan was for the April 2026 trip. The relay is turned off because it published
+> the puzzle PDF in this public repo; `nyt-crossword.sh` now marks a failed print as an error on the status
+> page instead. Successor: none. Kept for the record.
+
 
 **Situation:** xian away Thu Apr 16 – Mon Apr 20. Laptop travels with him.
-Briggs is home with her laptop, on the same network as the printer (192.168.4.54).
+A family member is home with a laptop, on the same network as the printer (the printer's LAN address).
 
 **Goal:** Crossword prints at home automatically. xian's laptop does the heavy lifting
-(fetch PDF, determine puzzle type, etc.) from anywhere. Briggs' laptop is a dumb
+(fetch PDF, determine puzzle type, etc.) from anywhere. A family member's laptop is a dumb
 print relay — zero developer tools required.
 
 ---
@@ -12,11 +16,11 @@ print relay — zero developer tools required.
 ## Architecture
 
 ```
-xian's laptop (hotel)              GitHub (public repo)            Briggs' laptop (home)
+xian's laptop (hotel)              GitHub (public repo)            a family member's laptop (home)
 --------------------               --------------------            ---------------------
 6:30am: script runs                                                poll-print.sh (every 5 min)
   fetch PDF via curl ✓                                               |
-  try printer 192.168.4.54 ✗                                         |
+  try printer the printer's LAN address ✗                                         |
   upload PDF to repo ---------> docs/pending-print.pdf               |
   set status: print-relay ----> docs/status.json                     |
                                                                   reads status.json
@@ -29,7 +33,7 @@ xian's laptop (hotel)              GitHub (public repo)            Briggs' lapto
                                  on status page from Philly)         |
 ```
 
-## What Goes on Briggs' Laptop
+## What Goes on a Family Member's Laptop
 
 **Zero Homebrew. Zero developer tools. Only things built into macOS:**
 
@@ -63,7 +67,7 @@ System Settings → Energy → prevent automatic sleeping when display is off.
 Before printing, ping the printer:
 
 ```bash
-if ping -c1 -W2 192.168.4.54 &>/dev/null; then
+if ping -c1 -W2 the printer's LAN address &>/dev/null; then
     # local print path (existing code)
 else
     # relay path: upload PDF to GitHub, set status
@@ -79,11 +83,11 @@ via `gh api`, same pattern as `update-status.sh`. Then push status with
 ### Status page update
 
 Add a new status color/state for "print-relay" — amber/blue with
-"Waiting for relay..." message. Once Briggs' laptop prints, it can't easily
+"Waiting for relay..." message. Once a family member's laptop prints, it can't easily
 update status.json (no gh CLI), but the status page could show a timeout:
-"Relay requested at 6:31am — check with Briggs."
+"Relay requested at 6:31am — check with a family member."
 
-(If we want confirmation, Briggs' script could curl a simple webhook or
+(If we want confirmation, the family member's script could curl a simple webhook or
 we accept that we just trust it and verify manually.)
 
 ---
@@ -100,7 +104,7 @@ Time estimate: ~10 min. Can be done right now.
 3. **Sync to `~/.local/bin/`**
 4. **Commit and push**
 
-### Phase B: Setup on Briggs' laptop (do SECOND, before leaving if time allows)
+### Phase B: Setup on a family member's laptop (do SECOND, before leaving if time allows)
 
 Time estimate: ~10 min with physical access.
 
@@ -140,7 +144,7 @@ Time estimate: ~10 min with physical access.
 
 2. **Make it executable**: `chmod +x ~/crossword-print.sh`
 
-3. **Verify the printer is set up on her laptop**:
+3. **Verify the printer is set up on their laptop**:
    `lpstat -p` — if Brother_HL_L3270CDW_series shows up, we're good.
    If not, add it via System Settings → Printers & Scanners.
 
@@ -157,14 +161,14 @@ Time estimate: ~10 min with physical access.
 
 If only Phase A is done before leaving:
 
-- Text Briggs the steps (or leave a note)
-- Steps for Briggs:
+- Text a family member the steps (or leave a note)
+- Steps for a family member:
   1. Open Terminal
   2. Paste the commands xian prepares (copy-pasteable block)
   3. Done
 
 We can prepare a SINGLE copy-paste block that creates the script, plist, loads
-it, and sets energy saver — Briggs just needs to open Terminal and paste ONE thing.
+it, and sets energy saver — a family member just needs to open Terminal and paste ONE thing.
 
 ---
 
@@ -173,19 +177,19 @@ it, and sets energy saver — Briggs just needs to open Terminal and paste ONE t
 When xian returns Mon Apr 20:
 - The printer ping check means the script automatically goes back to local printing
 - No changes needed — it just works
-- Optionally unload the relay plist on Briggs' laptop (or leave it; it's harmless)
+- Optionally unload the relay plist on a family member's laptop (or leave it; it's harmless)
 
 ## Edge Cases
 
 - **Sunday puzzle (Apr 19):** Script handles Sunday logic (2 pages + extra clues).
-  The relay uploads the final processed PDF, so Briggs' laptop just prints whatever
+  The relay uploads the final processed PDF, so a family member's laptop just prints whatever
   it gets. Sunday extra-clues copy: we'd need to upload that separately or combine
   into one PDF. Simplest: upload a single combined PDF with all pages.
 - **Facsimile puzzle:** Scaling happens on xian's laptop before upload. Relay
   gets the ready-to-print PDF.
-- **GitHub Pages cache:** Briggs' script uses raw.githubusercontent.com which
+- **GitHub Pages cache:** the family member's script uses raw.githubusercontent.com which
   updates faster than Pages. Add cache-buster query param.
-- **Printer not found on Briggs' laptop:** She may need to add it via
+- **Printer not found on a family member's laptop:** They may need to add it via
   System Settings → Printers & Scanners first.
 - **PDF too large for GitHub API:** The Contents API has a 100MB limit.
   Crossword PDFs are 30-900KB. Not an issue.

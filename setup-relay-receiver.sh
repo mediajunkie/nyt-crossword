@@ -1,6 +1,7 @@
 #!/bin/bash
 # =============================================================================
-# ONE-TIME SETUP for Briggs' laptop as a crossword print relay.
+# RETIRED 2026-12-05: the relay is off and docs/pending-print.pdf no longer exists.
+# ONE-TIME SETUP for a family member's laptop as a crossword print relay (historical).
 # Open Terminal and paste this entire block.
 # =============================================================================
 set -euo pipefail

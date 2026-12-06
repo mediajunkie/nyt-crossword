@@ -44,11 +44,12 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # Printer config — env var wins, else the name setup.sh saved, else the default
 PRINTER_NAME="${NYT_CROSSWORD_PRINTER:-$(cat "$CONFIG_DIR/printer_name.txt" 2>/dev/null || echo Brother_HL_L3270CDW_series)}"
-PRINTER_IP="192.168.4.54"
+# The printer's LAN address lives outside the repo (public): env var, else $CONFIG_DIR/printer_ip.txt.
+PRINTER_IP="${NYT_CROSSWORD_PRINTER_IP:-$(cat "$CONFIG_DIR/printer_ip.txt" 2>/dev/null)}"
 
-# Relay config
-RELAY_REPO="mediajunkie/nyt-crossword"
-RELAY_PDF_PATH="docs/pending-print.pdf"
+# Relay retired 2026-12-05 (xian's yes): it uploaded the puzzle PDF into this public repo's docs/,
+# which GitHub Pages then served to anyone. A failed print is now an error on the status page
+# (with its retry button), and the PDF stays local in $DOWNLOAD_DIR.
 
 # --- Flags ---
 DRY_RUN=false
@@ -173,21 +174,6 @@ PYEOF
     fi
   fi
   lpr -P "$PRINTER_NAME" -o sides=one-sided "$file"
-}
-
-relay_upload() {
-  local file="$1"
-  local content
-  content=$(base64 < "$file")
-  local sha
-  sha=$(gh api "repos/$RELAY_REPO/contents/$RELAY_PDF_PATH" --jq '.sha' 2>/dev/null || echo "")
-  local -a args=(
-    --method PUT
-    -f "message=print-relay: $TODAY"
-    -f "content=$content"
-  )
-  [[ -n "$sha" ]] && args+=(-f "sha=$sha")
-  gh api "repos/$RELAY_REPO/contents/$RELAY_PDF_PATH" "${args[@]}" --silent
 }
 
 scale_up_pdf() {
@@ -461,7 +447,7 @@ if len(reader.pages) >= 2:
     PRINT_FILES+=("$PDF_FILE")
   fi
 
-  # --- Print or relay ---
+  # --- Print --- (the upload-to-relay fallback is retired; see the note at the top)
   # Try lpr directly — CUPS handles buffering/retries. Only fall back to
   # relay if lpr itself fails (e.g. printer not configured at all).
   # We previously used a ping check here, but it caused false relay triggers
@@ -480,25 +466,9 @@ if len(reader.pages) >= 2:
     push_step print success --print-method local
     notify "Crossword ✓" "Puzzle printed" "Glass"
   else
-    log "lpr failed — switching to relay mode"
-    if [[ ${#PRINT_FILES[@]} -eq 1 ]]; then
-      RELAY_FILE="${PRINT_FILES[0]}"
-    else
-      RELAY_FILE="$DOWNLOAD_DIR/crossword-$TODAY-relay.pdf"
-      python3 -c "
-from pypdf import PdfReader, PdfWriter
-writer = PdfWriter()
-for path in '''${PRINT_FILES[*]}'''.split():
-    for page in PdfReader(path).pages:
-        writer.add_page(page)
-writer.write('$RELAY_FILE')
-"
-      log "Combined ${#PRINT_FILES[@]} files into relay PDF"
-    fi
-    relay_upload "$RELAY_FILE"
-    log "Uploaded relay PDF to GitHub"
-    push_step print success --print-method relay-waiting
-    notify "Crossword ↗" "Printer unreachable — sent to relay" "Submarine"
+    log "lpr failed - print step failed; PDF(s) kept in $DOWNLOAD_DIR"
+    push_step print error --error "lpr failed for $PRINTER_NAME; puzzle kept on Amber, not uploaded"
+    notify "Crossword" "Print failed - retry from the status page" "Basso"
   fi
 }
 
